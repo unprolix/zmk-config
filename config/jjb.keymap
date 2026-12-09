@@ -392,12 +392,19 @@ MAKE_HRM(tlr, &sl_long, &kp, KEYS_L THUMBS)
 
 // SYMBOL on U/D: tll/tlr with a shorter prior-idle. Symbols are reached for
 // mid-word -- `foo(`, `x_y`, `a/b` -- so the 150ms HRM guard refused the hold
-// exactly when it was wanted and typed the letter instead. The positional
-// restriction still stops a same-hand roll from reading as a hold.
+// exactly when it was wanted and typed the letter instead.
+//
+// flavor = "tap-preferred": a fast roll (U down, R down before U is up) keeps
+// the hold. Under "balanced" the hold needed U released *before* the next key
+// went down, so rolling into R lost the hold and typed "ur" instead of
+// SYMBOL+R. tap-preferred decides hold at the tapping term regardless of
+// interleaved presses; the positional guard still forces a tap when the first
+// other key down is NOT an opposite-hand/thumb trigger key (so same-hand rolls
+// like u->r stay letters: R is not in tll_sym's KEYS_R THUMBS set).
 #define TL_SYM_PRIOR_IDLE 75
 
 #define MAKE_TL_SYM(NAME, TRIGGER_POS)                                            \
-  ZMK_HOLD_TAP(NAME, bindings = <&sl_long>, <&kp>; flavor = "balanced";           \
+  ZMK_HOLD_TAP(NAME, bindings = <&sl_long>, <&kp>; flavor = "tap-preferred";      \
                tapping-term-ms = <280>; quick-tap-ms = <QUICK_TAP_MS>;            \
                require-prior-idle-ms = <TL_SYM_PRIOR_IDLE>;                       \
                hold-trigger-key-positions = <TRIGGER_POS>;)
