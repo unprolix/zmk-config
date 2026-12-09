@@ -290,7 +290,24 @@ ZMK_TAP_DANCE(num_dance, bindings = <&num_word NUM>, <&sl_long NUM>;
 //
 // ignore-modifiers is kept from the stock definition, so reaching for a second
 // modifier does not eat the first.
-ZMK_STICKY_KEY(sk_long, bindings = <&kp>; release-after-ms = <5000>; ignore-modifiers;)
+//
+// 5000 was too generous: an armed modifier lingering that long outlives the
+// thought that armed it. 1500 is still comfortably past the reach of a normal
+// two-key roll (~300ms), so the intended use is untouched.
+ZMK_STICKY_KEY(sk_long, bindings = <&kp>; release-after-ms = <1500>; ignore-modifiers;)
+
+// The thumb's sticky Shift, wrapped so that a Backspace after the letter it
+// shifted puts it back (boards/shields/common/sticky_shift_redo.c). Only this
+// one: a home-row Shift goes through &sk_long and is never re-armed.
+/ {
+    behaviors {
+        sk_redo: sticky_shift_redo {
+            compatible = "zmk,behavior-sticky-shift-redo";
+            #binding-cells = <1>;
+            bindings = <&sk>;
+        };
+    };
+};
 
 // The thumb's sticky Shift, wrapped so that a Backspace after the letter it
 // shifted puts it back (boards/shields/common/sticky_shift_redo.c). Only this
@@ -309,7 +326,7 @@ ZMK_STICKY_KEY(sk_long, bindings = <&kp>; release-after-ms = <5000>; ignore-modi
 // its binding, and the identical 1000ms deadline; quick-release is kept from
 // the stock definition so the layer drops the moment the next key is pressed
 // rather than lingering through it.
-ZMK_STICKY_KEY(sl_long, bindings = <&mo>; release-after-ms = <5000>; quick-release;)
+ZMK_STICKY_KEY(sl_long, bindings = <&mo>; release-after-ms = <1500>; quick-release;)
 
 // The hold is &sk, not &kp: a sticky modifier is a SUPERSET of a held one, not
 // an alternative to it. behavior_sticky_key presses its binding immediately, so
