@@ -62,10 +62,26 @@ ZMK_SIMPLE_MACRO(dot_slash, <&kp DOT>, <&kp FSLH>)
 		// require-prior-idle-ms, expanded directly (the keymap preprocessor
 		// is cpp, but nested defines across files here are trouble; spell it
 		// out).
+		//
+		// Term 280 -> 190 (2026-12-11): the 'ut' misfire was a BLE split
+		// race, not a flavor. Right-half position events are timestamped on
+		// ARRIVAL at the central (split/central.c), so during a fast U->T
+		// roll the central handles U's release (local, instant) before T's
+		// press arrives on the radio; every hold-tap flavor then decides
+		// HT_KEY_UP -> TAP having never seen the interrupt -> 'u' + base
+		// layer for the follow-up ('ut', 'uk', 'doneul'). Confirmed: holding
+		// past the 280 term never misfires -- the timer path is computed
+		// from U's own local timestamp and needs no radio. So make the
+		// timer the reachable hold path: hold U until it latches at 190ms,
+		// and any symbol key struck before the latch is captured and
+		// replayed onto SYMBOL when it fires. quick-tap stays 175 (<=
+		// term). Cost: a lone U held past 190ms with nothing after arms
+		// sticky SYMBOL instead of typing 'u'. No retro-tap -- it
+		// re-races position events and reinstates the same bug.
 		tll_sym_rep: tll_sym_rep {
 			compatible = "zmk,behavior-hold-tap";
 			#binding-cells = <2>;
-			tapping-term-ms = <280>;
+			tapping-term-ms = <190>;
 			quick-tap-ms = <QUICK_TAP_MS>;
 			flavor = "tap-preferred";
 			hold-trigger-key-positions = <KEYS_R THUMBS>;
@@ -75,7 +91,7 @@ ZMK_SIMPLE_MACRO(dot_slash, <&kp DOT>, <&kp FSLH>)
 		tlr_sym_rep: tlr_sym_rep {
 			compatible = "zmk,behavior-hold-tap";
 			#binding-cells = <2>;
-			tapping-term-ms = <280>;
+			tapping-term-ms = <190>;
 			quick-tap-ms = <QUICK_TAP_MS>;
 			flavor = "tap-preferred";
 			hold-trigger-key-positions = <KEYS_L THUMBS>;
