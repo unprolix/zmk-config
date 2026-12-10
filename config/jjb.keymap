@@ -429,6 +429,30 @@ MAKE_HRM(tlr, &sl_long, &kp, KEYS_L THUMBS)
 MAKE_TL_SYM(tll_sym, KEYS_R THUMBS)
 MAKE_TL_SYM(tlr_sym, KEYS_L THUMBS)
 
+// The hierophant's U/D keys are antecedent-morphs (adaptive_u_repeat /
+// adaptive_d_repeat) wrapping a THIRD copy of this hold-tap, with no
+// require-prior-idle at all. The guard is the cause it was meant to cure:
+// hold-tap's quick-tap check treats the previous hold-tap decision anywhere
+// on the board as a recent tap of THIS key, and a prior-idle inside 75ms
+// force-taps the hold. Reaching SYMBOL with the left thumb (sl_sym_or_numpad
+// is itself a hold-decision) and then rolling into U within 75ms is the
+// normal way to get there -- so the hold died and typed 'u', and the next
+// key landed on QWERTY: 'ut' where '-' was meant.
+//
+// With no prior-idle the only guard left is the positional one, and it is a
+// strong one: the hold survives only if the first other key down is an
+// opposite-hand or thumb position. A same-hand roll (u->r) cancels to a
+// letter; a letter typed alone taps at the term; an accidental 75ms window
+// no longer exists. This is also how the morph is meant to read: it has
+// already decided this press belongs to U-repeat territory.
+#define MAKE_TL_SYM_REP(NAME, TRIGGER_POS)                                        \
+  ZMK_HOLD_TAP(NAME, bindings = <&sl_long>, <&kp>; flavor = "tap-preferred";      \
+               tapping-term-ms = <280>; quick-tap-ms = <QUICK_TAP_MS>;            \
+               hold-trigger-key-positions = <TRIGGER_POS>;)
+
+MAKE_TL_SYM_REP(tll_sym_rep, KEYS_R THUMBS)
+MAKE_TL_SYM_REP(tlr_sym_rep, KEYS_L THUMBS)
+
 // Sticky variants of the above.
 //
 // The nav thumbs hold to &sl rather than &mo, which is why NAV can be held for
