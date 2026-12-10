@@ -47,8 +47,43 @@ ZMK_SIMPLE_MACRO(dot_slash, <&kp DOT>, <&kp FSLH>)
 
 		MAKE_ADAPTIVE_REPEAT(adaptive_w_repeat, tlr, NUMPAD, W)
 
-		MAKE_ADAPTIVE_REPEAT(adaptive_u_repeat, tll_sym, SYMBOL, U)
-		MAKE_ADAPTIVE_REPEAT(adaptive_d_repeat, tlr_sym, SYMBOL, D)
+		// U/D on hierophant: dedicated SYMBOL holds, NOT the home-row
+		// tll_sym/tlr_sym. ZMK's require-prior-idle-ms is enforced in the
+		// quick-tap check against the last *hold-tap decision*, so the
+		// thumb's sl_sym_or_numpad tap stamps it and a finger landing on
+		// U within 75ms gets force-tapped: `u`, then T on QWERTY -> `ut`.
+		// U/D are the keys reached right after that thumb, so they get no
+		// prior-idle at all. tap-preferred keeps the hold on a fast roll;
+		// the positional guard is unchanged, so a same-hand roll that
+		// presses its second key BEFORE the 280ms term still stays letters
+		// (u->r, d->e). The repeat morph above is untouched: U-after-U
+		// under the term still repeats.
+		// Same shape as MAKE_TL_SYM in jjb.keymap minus
+		// require-prior-idle-ms, expanded directly (the keymap preprocessor
+		// is cpp, but nested defines across files here are trouble; spell it
+		// out).
+		tll_sym_rep: tll_sym_rep {
+			compatible = "zmk,behavior-hold-tap";
+			#binding-cells = <2>;
+			tapping-term-ms = <280>;
+			quick-tap-ms = <QUICK_TAP_MS>;
+			flavor = "tap-preferred";
+			hold-trigger-key-positions = <KEYS_R THUMBS>;
+			bindings = <&sl_long>, <&kp>;
+		};
+
+		tlr_sym_rep: tlr_sym_rep {
+			compatible = "zmk,behavior-hold-tap";
+			#binding-cells = <2>;
+			tapping-term-ms = <280>;
+			quick-tap-ms = <QUICK_TAP_MS>;
+			flavor = "tap-preferred";
+			hold-trigger-key-positions = <KEYS_L THUMBS>;
+			bindings = <&sl_long>, <&kp>;
+		};
+
+		MAKE_ADAPTIVE_REPEAT(adaptive_u_repeat, tll_sym_rep, SYMBOL, U)
+		MAKE_ADAPTIVE_REPEAT(adaptive_d_repeat, tlr_sym_rep, SYMBOL, D)
 
 		MAKE_ADAPTIVE_REPEAT(adaptive_z_repeat, tll_sticky, EXTRA, Z)
 		MAKE_ADAPTIVE_REPEAT(adaptive_l_repeat, tlr_sticky, EXTRA, L)

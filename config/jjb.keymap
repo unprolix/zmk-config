@@ -420,14 +420,14 @@ MAKE_HRM(tlr, &sl_long, &kp, KEYS_L THUMBS)
 // like u->r stay letters: R is not in tll_sym's KEYS_R THUMBS set).
 #define TL_SYM_PRIOR_IDLE 75
 
-#define MAKE_TL_SYM(NAME, TRIGGER_POS)                                            \
+#define MAKE_TL_SYM_P(NAME, TRIGGER_POS, PRIOR_IDLE)                              \
   ZMK_HOLD_TAP(NAME, bindings = <&sl_long>, <&kp>; flavor = "tap-preferred";      \
                tapping-term-ms = <280>; quick-tap-ms = <QUICK_TAP_MS>;            \
-               require-prior-idle-ms = <TL_SYM_PRIOR_IDLE>;                       \
+               require-prior-idle-ms = <PRIOR_IDLE>;                              \
                hold-trigger-key-positions = <TRIGGER_POS>;)
 
-MAKE_TL_SYM(tll_sym, KEYS_R THUMBS)
-MAKE_TL_SYM(tlr_sym, KEYS_L THUMBS)
+MAKE_TL_SYM_P(tll_sym, KEYS_R THUMBS, TL_SYM_PRIOR_IDLE)
+MAKE_TL_SYM_P(tlr_sym, KEYS_L THUMBS, TL_SYM_PRIOR_IDLE)
 
 // Sticky variants of the above.
 //
